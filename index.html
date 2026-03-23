@@ -1,0 +1,274 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MedPICO Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Source+Serif+4:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="search-strategy.css" />
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>MedPICO Assistant</h1>
+          <p>臨床問題 → PICO‑T → PubMed 檢索 → PRISMA 報告</p>
+        </div>
+      </div>
+      <div class="status">
+        <span class="chip" id="statusChip">Local Demo</span>
+        <button class="ghost" id="resetBtn" type="button">重置</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card chat">
+        <header class="card-head">
+          <h2>臨床問題對話</h2>
+          <span class="tag">醫療人員視角</span>
+        </header>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <form id="chatForm" class="chat-input" autocomplete="off">
+          <input id="chatInput" name="message" placeholder="輸入研究題目或臨床問題，例如：成人糖尿病患者使用間歇性禁食與標準飲食相比，對血糖控制的影響" required />
+          <button type="submit">送出</button>
+        </form>
+        <div class="hint">提示：輸入問題後，系統會先草擬 PICO‑T，再讓你修訂關鍵字。</div>
+      </section>
+
+      <section class="card pico">
+        <header class="card-head">
+          <h2>PICO‑T 草擬與確認</h2>
+          <span class="tag" id="picoStatus">未確認</span>
+        </header>
+        <div class="field">
+          <label for="picoQuestion">臨床問題</label>
+          <textarea id="picoQuestion" rows="2" placeholder="輸入或由聊天生成"></textarea>
+        </div>
+        <div class="pico-grid">
+          <div class="field">
+            <label for="picoP">P (Population)</label>
+            <input id="picoP" type="text" />
+          </div>
+          <div class="field">
+            <label for="picoI">I (Intervention)</label>
+            <input id="picoI" type="text" />
+          </div>
+          <div class="field">
+            <label for="picoC">C (Comparison)</label>
+            <input id="picoC" type="text" />
+          </div>
+          <div class="field">
+            <label for="picoO">O (Outcome)</label>
+            <input id="picoO" type="text" />
+          </div>
+          <div class="field">
+            <label for="picoT">T (Time)</label>
+            <input id="picoT" type="text" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="confirmPicoBtn" type="button">確認 PICO</button>
+          <button id="refreshKeywordsBtn" class="ghost" type="button">重新產生關鍵字</button>
+        </div>
+      </section>
+
+      <section class="card keywords">
+        <header class="card-head">
+          <h2>PubMed 檢索策略</h2>
+          <span class="tag">PICO 結構化</span>
+        </header>
+
+        <!-- Structured PICO Search Strategy -->
+        <div id="searchStrategyDisplay" class="search-strategy-display"></div>
+
+        <!-- Search Steps -->
+        <div class="field">
+          <label for="searchSteps">分步檢索策略（可複製到 PubMed）</label>
+          <textarea id="searchSteps" rows="6" readonly></textarea>
+        </div>
+
+        <!-- Legacy keyword editor (collapsible) -->
+        <details>
+          <summary style="cursor: pointer; padding: 8px 0; font-weight: 500;">手動編輯完整查詢字串</summary>
+          <div class="field">
+            <label for="keywordInput">可編輯關鍵字串</label>
+            <textarea id="keywordInput" rows="3"></textarea>
+          </div>
+          <div class="mesh-list" id="meshList"></div>
+        </details>
+
+        <div class="option-grid">
+          <div class="field">
+            <label for="maxResults">檢索數量</label>
+            <input id="maxResults" type="number" min="5" max="100" value="20" />
+          </div>
+          <div class="field">
+            <label for="translateMax">翻譯前 N 篇摘要</label>
+            <input id="translateMax" type="number" min="1" max="30" value="8" />
+          </div>
+          <label class="toggle">
+            <input id="translateToggle" type="checkbox" checked />
+            摘要中英對照翻譯
+          </label>
+        </div>
+        <div class="actions">
+          <button id="searchBtn" type="button" class="accent">開始檢索 PubMed</button>
+        </div>
+        <div class="hint">檢索後依 Best Match + ML 分數排序，並移除高重複率文獻。</div>
+      </section>
+
+      <section class="card filters">
+        <header class="card-head">
+          <h2>文獻篩選條件</h2>
+          <span class="tag">Study Type</span>
+        </header>
+        <div class="filter-grid" id="filterGrid">
+          <label><input type="checkbox" value="RCT" checked /> RCT</label>
+          <label><input type="checkbox" value="Cohort" checked /> Cohort studies</label>
+          <label><input type="checkbox" value="Systematic Review" checked /> Systemic Review</label>
+          <label><input type="checkbox" value="Meta-analysis" checked /> Meta-analysis</label>
+          <label><input type="checkbox" value="Observational" checked /> Observational studies</label>
+        </div>
+        <div class="summary" id="prismaSummary"></div>
+      </section>
+
+      <section class="card results">
+        <header class="card-head">
+          <h2>Best Match 文獻</h2>
+          <span class="tag">排序 + ML 分數</span>
+        </header>
+        <div id="resultsList" class="results-list"></div>
+      </section>
+
+      <section class="card table">
+        <header class="card-head">
+          <h2>比較表格</h2>
+          <span class="tag">使用者選取</span>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>研究 PICO</th>
+                <th>文獻標題</th>
+                <th>年份</th>
+                <th>作者</th>
+                <th>出處</th>
+                <th>PMID</th>
+                <th>變項</th>
+                <th>全文連結</th>
+              </tr>
+            </thead>
+            <tbody id="compareTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card rob">
+        <header class="card-head">
+          <h2>ROB 2.0 評讀</h2>
+          <span class="tag">可重新評讀</span>
+        </header>
+        <div class="field">
+          <label for="robStudySelect">選取文獻</label>
+          <select id="robStudySelect"></select>
+        </div>
+        <div class="actions">
+          <button id="autoRobBtn" type="button">自動評讀</button>
+          <button id="applyRobQaBtn" type="button" class="ghost">套用問答結果</button>
+        </div>
+        <div class="rob-grid" id="robGrid"></div>
+        <div class="rob-qa" id="robQaGrid"></div>
+        <div class="rob-evidence">
+          <div class="card-head">
+            <h3>證據片段</h3>
+            <button id="clearHighlightBtn" type="button" class="ghost">清除高亮</button>
+          </div>
+          <div id="robEvidenceText" class="rob-evidence-text">請先執行自動評讀並選取文獻。</div>
+        </div>
+        <div class="field">
+          <label for="robNotes">使用者核實內容</label>
+          <textarea id="robNotes" rows="2"></textarea>
+        </div>
+        <div class="summary" id="robSummary"></div>
+      </section>
+
+      <section class="card grade">
+        <header class="card-head">
+          <h2>GRADE 證據評估</h2>
+          <span class="tag">自動計算</span>
+        </header>
+        <div class="field">
+          <label for="gradeBaseline">起始等級</label>
+          <select id="gradeBaseline">
+            <option value="High">RCT (High)</option>
+            <option value="Low">Observational (Low)</option>
+          </select>
+        </div>
+        <div class="option-grid">
+          <label class="toggle">
+            <input id="gradeAutoToggle" type="checkbox" checked />
+            自動套用 GRADE 規則
+          </label>
+          <div class="field">
+            <label for="gradeI2">I2 (%)</label>
+            <input id="gradeI2" type="number" min="0" max="100" step="1" placeholder="例如 55" />
+          </div>
+          <div class="field">
+            <label for="gradeIndirectness">Indirectness</label>
+            <select id="gradeIndirectness">
+              <option value="none">無</option>
+              <option value="serious">嚴重</option>
+              <option value="very">非常嚴重</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gradeLargeEffect">Large Effect (RR/OR)</label>
+            <input id="gradeLargeEffect" type="number" min="0" step="0.1" placeholder="例如 2.5" />
+          </div>
+          <label class="toggle">
+            <input id="gradeKnowledgeGap" type="checkbox" />
+            解決 Knowledge Gap
+          </label>
+        </div>
+        <div class="field">
+          <label for="gradeImprecisionNote">Imprecision 補充說明</label>
+          <input id="gradeImprecisionNote" type="text" placeholder="例如：CI 過寬 / 樣本數不足" />
+        </div>
+        <div class="grade-grid" id="gradeGrid"></div>
+        <div class="summary" id="gradeSummary"></div>
+      </section>
+
+      <section class="card report">
+        <header class="card-head">
+          <h2>PRISMA 2020 報告草稿</h2>
+          <span class="tag">含 LLM Reflection</span>
+        </header>
+        <div class="field">
+          <label for="reflectionInput">LLM Reflection (GPT + Gemini)</label>
+          <textarea id="reflectionInput" rows="3" placeholder="輸入或由系統生成"></textarea>
+        </div>
+        <div class="actions">
+          <button id="generateReflectionBtn" type="button" class="ghost">產生 Reflection</button>
+          <button id="generateReportBtn" type="button">產生報告</button>
+        </div>
+        <div class="field">
+          <label for="reportOutput">詳細報告內容</label>
+          <textarea id="reportOutput" rows="8" readonly></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+
+</html>

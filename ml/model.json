@@ -1,0 +1,37 @@
+﻿{
+  "vocab": [
+    "randomized",
+    "trial",
+    "cohort",
+    "systematic",
+    "meta",
+    "observational",
+    "placebo",
+    "double",
+    "blind",
+    "mortality",
+    "risk",
+    "outcome",
+    "intervention",
+    "effect",
+    "treatment"
+  ],
+  "weights": [
+    0.45,
+    0.35,
+    0.2,
+    0.3,
+    0.28,
+    0.18,
+    0.22,
+    0.15,
+    0.15,
+    0.25,
+    0.2,
+    0.2,
+    0.18,
+    0.18,
+    0.18
+  ],
+  "bias": -2.1
+}

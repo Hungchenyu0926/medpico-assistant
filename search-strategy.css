@@ -1,0 +1,70 @@
+/* Additional styles for structured search strategy */
+
+.search-strategy-display {
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.pico-search-group {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.pico-search-group h4 {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+}
+
+.pico-search-group h4 strong {
+  color: var(--color-accent);
+  font-size: 1.1rem;
+  margin-right: 0.5rem;
+}
+
+.search-terms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mesh-terms,
+.text-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.mesh-terms strong,
+.text-words strong {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin-right: 0.25rem;
+}
+
+.tag-secondary {
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+details summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+  font-weight: 500;
+  user-select: none;
+  color: var(--color-text-secondary);
+}
+
+details summary:hover {
+  color: var(--color-accent);
+}
+
+details[open] summary {
+  margin-bottom: 0.75rem;
+}
